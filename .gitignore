@@ -1,0 +1,14 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# Local renders / experiments
+tribunal-*.png
+!preview.png
+*.mp4
+node_modules/

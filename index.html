@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Swarm Tribunal — Royal Jelly Verdict System</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #fbf7ef;
+      --panel: rgba(255, 252, 245, 0.92);
+      --ink: #2f261f;
+      --muted: #7b6d61;
+      --line: rgba(77, 59, 45, 0.16);
+      --accent: #c9783a;
+      --accent-dark: #8d4f2d;
+      --soft: #f1dfc8;
+      --shadow: 0 24px 80px rgba(91, 57, 33, 0.16);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: 'Poppins', system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(236, 184, 120, 0.40), transparent 30%),
+        radial-gradient(circle at 88% 18%, rgba(125, 98, 73, 0.18), transparent 34%),
+        linear-gradient(135deg, #fffaf1 0%, #f4e5d2 46%, #efe0ca 100%);
+      overflow: hidden;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 400px 1fr;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    aside {
+      padding: 26px;
+      overflow-y: auto;
+      background: var(--panel);
+      border-right: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+      z-index: 10;
+    }
+
+    main {
+      position: relative;
+      display: grid;
+      place-items: center;
+      padding: 34px;
+      overflow: hidden;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #be6c34, #f0c27b);
+      display: grid;
+      place-items: center;
+      color: white;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      box-shadow: 0 12px 30px rgba(163, 93, 45, 0.25);
+      clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0% 50%);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 25px;
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .philosophy {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.42);
+      border-radius: 22px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .philosophy h2,
+    .section h2 {
+      margin: 0 0 10px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--accent-dark);
+    }
+
+    .philosophy p {
+      margin: 0 0 11px;
+      font-family: 'Lora', serif;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #4c3c30;
+    }
+
+    .philosophy p:last-child { margin-bottom: 0; }
+
+    .section {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.50);
+      border-radius: 22px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .seed-display {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #fff8ed;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    .seed-display span:last-child {
+      color: var(--accent-dark);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .button-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 14px;
+      padding: 11px 12px;
+      background: var(--ink);
+      color: #fffaf3;
+      font-family: 'Poppins', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 140ms ease, opacity 140ms ease, box-shadow 140ms ease;
+      box-shadow: 0 10px 24px rgba(47, 38, 31, 0.12);
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:active { transform: translateY(0); opacity: 0.88; }
+    button.secondary { background: #fff7eb; color: var(--ink); border: 1px solid var(--line); box-shadow: none; }
+    button.accent { background: linear-gradient(135deg, var(--accent-dark), var(--accent)); }
+
+    .jump {
+      display: grid;
+      grid-template-columns: 1fr 64px;
+      gap: 8px;
+    }
+
+    input[type="number"], input[type="text"] {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.76);
+      border-radius: 14px;
+      padding: 10px 12px;
+      color: var(--ink);
+      font-family: 'Poppins', sans-serif;
+      outline: none;
+    }
+
+    .control-group { margin-bottom: 16px; }
+
+    .control-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 7px;
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #44352a;
+    }
+
+    .value-display {
+      color: var(--accent-dark);
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .color-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .color-control {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.45);
+      padding: 10px;
+      border-radius: 16px;
+    }
+
+    input[type="color"] {
+      width: 42px;
+      height: 32px;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .actions button:first-child { grid-column: span 2; }
+
+    #canvas-shell {
+      width: min(86vh, calc(100vw - 480px));
+      height: min(86vh, calc(100vw - 480px));
+      min-width: 520px;
+      min-height: 520px;
+      border-radius: 34px;
+      background: rgba(255, 252, 245, 0.55);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 28px 120px rgba(67, 41, 24, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.58);
+      padding: 18px;
+    }
+
+    #canvas-container {
+      width: 100%;
+      height: 100%;
+      border-radius: 24px;
+      overflow: hidden;
+      background: #111;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.15);
+    }
+
+    canvas { display: block; width: 100% !important; height: 100% !important; }
+
+    .verdict-card {
+      position: absolute;
+      right: 56px;
+      top: 52px;
+      background: rgba(20, 14, 9, 0.78);
+      color: #f5e2c2;
+      padding: 14px 18px;
+      border-radius: 16px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 18px 40px rgba(67, 41, 24, 0.30);
+      border: 1px solid rgba(240, 184, 90, 0.18);
+      min-width: 200px;
+    }
+    .verdict-card .row {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 4px 0;
+    }
+    .verdict-card .row span:last-child {
+      font-variant-numeric: tabular-nums;
+      color: #f0b85a;
+      letter-spacing: 0.04em;
+    }
+    .verdict-card .row.propolis span:last-child { color: #c89270; }
+    .verdict-card .row.pending span:last-child  { color: #efd4a3; }
+    .verdict-card hr {
+      border: 0; border-top: 1px solid rgba(245, 226, 194, 0.18); margin: 6px 0;
+    }
+    .verdict-card .label {
+      font-size: 10px; color: #a89679; margin-bottom: 4px;
+    }
+
+    .hint {
+      position: absolute;
+      right: 38px;
+      bottom: 28px;
+      color: rgba(47, 38, 31, 0.54);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .status {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    @media (max-width: 980px) {
+      body { overflow: auto; }
+      .app { grid-template-columns: 1fr; height: auto; min-height: 100vh; }
+      aside { border-right: 0; border-bottom: 1px solid var(--line); }
+      main { min-height: 70vh; }
+      #canvas-shell { width: min(92vw, 760px); height: min(92vw, 760px); min-width: 0; min-height: 0; }
+      .hint, .verdict-card { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <div class="brand">
+        <div class="mark">SB</div>
+        <div>
+          <h1>Swarm Tribunal</h1>
+          <p class="subtitle">Royal Jelly verdict system · seven-justice ledger</p>
+        </div>
+      </div>
+
+      <section class="philosophy">
+        <h2>The Tribunal in Session</h2>
+        <p><strong>Swarm Tribunal</strong> is the data refinery rendered as motion. Each particle is the <em>birth of a pair</em> — a Hive Cell entering the chamber claiming bankable status. Around them, seven <em>Bee Justices</em> hold fixed positions: the Royal Jelly Protocol's six gates plus the Court of Last Appeal. The piece animates the lifecycle every Honey datum must survive: <strong>birth → weight → elimination → comb-fill → finality</strong>.</p>
+        <p><strong>The weight.</strong> Verdicts are accumulated, never announced. As a petitioner traverses each justice's radius, its JellyScore increments — vote-for or vote-against, weighted by proximity and the justice's polarity. No single judge decides. The pair earns its weight only when enough distinct justices have weighed in, and only when the ratio crosses quorum. This is provenance, not opinion.</p>
+        <p><strong>Process of elimination.</strong> Petitioners that cross the negative threshold fossilize into <strong>Propolis</strong> — sealed away from the comb, cast outward, slowly fading. There is no second hearing within a session. The undecided remain <strong>Pollen</strong>: still arguing, still in motion, neither convicted nor cleared. This is the cull that protects the ledger.</p>
+        <p><strong>Filling the combs.</strong> Verdicts in favor transmute into <strong>Honey</strong> — golden, bloom-haloed, deposited into the central dome where they orbit in finality. The dome grows visibly with each deposit. The honeycomb backdrop fills as the session matures. <em>You get more bees with honey.</em></p>
+        <p><strong>Finality.</strong> The whole apparatus is seeded. Two runs of the same seed produce the same court, the same justices, the same verdicts in the same order — the same reproducible trial that the Royal Jelly Protocol promises off-canvas. Reseed and you summon a new bench, new geometry, new polarities, but the same disciplined law. The final frame is the receipt.</p>
+      </section>
+
+      <section class="section">
+        <h2>Seed</h2>
+        <div class="seed-display"><span>Current Seed</span><span id="seed-value">23119</span></div>
+        <div class="button-row">
+          <button class="secondary" onclick="window.SwarmTribunal.previousSeed()">Previous</button>
+          <button class="secondary" onclick="window.SwarmTribunal.nextSeed()">Next</button>
+          <button class="accent" onclick="window.SwarmTribunal.randomSeedJump()">Random</button>
+        </div>
+        <div class="jump">
+          <input type="number" id="seed-input" placeholder="Jump to seed" />
+          <button onclick="window.SwarmTribunal.jumpToSeed()">Go</button>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Court</h2>
+        <div class="control-group">
+          <div class="control-head"><label>Justices on the Bench</label><span class="value-display" id="justiceCount-value">7</span></div>
+          <input type="range" id="justiceCount" min="3" max="13" step="1" value="7" oninput="window.SwarmTribunal.updateParam('justiceCount', this.value)">
+        </div>
+        <div class="control-group">
+          <div class="control-head"><label>Quorum (% in favor)</label><span class="value-display" id="quorum-value">55</span></div>
+          <input type="range" id="quorum" min="30" max="80" step="1" value="55" oninput="window.SwarmTribunal.updateParam('quorum', this.value)">
+        </div>
+        <div class="control-group">
+          <div class="control-head"><label>Justice Radius</label><span class="value-display" id="justiceRadius-value">130</span></div>
+          <input type="range" id="justiceRadius" min="60" max="240" step="5" value="130" oninput="window.SwarmTribunal.updateParam('justiceRadius', this.value)">
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Petitioners &amp; Field</h2>
+        <div class="control-group">
+          <div class="control-head"><label>Petitioner Population</label><span class="value-display" id="particleCount-value">1400</span></div>
+          <input type="range" id="particleCount" min="300" max="2800" step="50" value="1400" oninput="window.SwarmTribunal.updateParam('particleCount', this.value)">
+        </div>
+        <div class="control-group">
+          <div class="control-head"><label>Field Turbulence</label><span class="value-display" id="fieldScale-value">0.006</span></div>
+          <input type="range" id="fieldScale" min="0.002" max="0.018" step="0.001" value="0.006" oninput="window.SwarmTribunal.updateParam('fieldScale', this.value)">
+        </div>
+        <div class="control-group">
+          <div class="control-head"><label>Court Gravity</label><span class="value-display" id="swarmPull-value">0.62</span></div>
+          <input type="range" id="swarmPull" min="0" max="1.4" step="0.02" value="0.62" oninput="window.SwarmTribunal.updateParam('swarmPull', this.value)">
+        </div>
+        <div class="control-group">
+          <div class="control-head"><label>Verdict Pressure</label><span class="value-display" id="bloomPressure-value">0.84</span></div>
+          <input type="range" id="bloomPressure" min="0.1" max="1.8" step="0.02" value="0.84" oninput="window.SwarmTribunal.updateParam('bloomPressure', this.value)">
+        </div>
+        <div class="control-group">
+          <div class="control-head"><label>Ledger Persistence</label><span class="value-display" id="trailMemory-value">0.065</span></div>
+          <input type="range" id="trailMemory" min="0.015" max="0.18" step="0.005" value="0.065" oninput="window.SwarmTribunal.updateParam('trailMemory', this.value)">
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Colors</h2>
+        <div class="color-grid">
+          <div class="color-control"><label>Honey</label><input type="color" id="honeyColor" value="#f0b85a" oninput="window.SwarmTribunal.updateColor('honeyColor', this.value)"></div>
+          <div class="color-control"><label>Propolis</label><input type="color" id="propolisColor" value="#5b3327" oninput="window.SwarmTribunal.updateColor('propolisColor', this.value)"></div>
+          <div class="color-control"><label>Pollen</label><input type="color" id="pollenColor" value="#e8d5a4" oninput="window.SwarmTribunal.updateColor('pollenColor', this.value)"></div>
+          <div class="color-control"><label>Signal</label><input type="color" id="signalColor" value="#e8793e" oninput="window.SwarmTribunal.updateColor('signalColor', this.value)"></div>
+          <div class="color-control"><label>Justice</label><input type="color" id="justiceColor" value="#ffd385" oninput="window.SwarmTribunal.updateColor('justiceColor', this.value)"></div>
+          <div class="color-control"><label>Void</label><input type="color" id="voidColor" value="#130e0b" oninput="window.SwarmTribunal.updateColor('voidColor', this.value)"></div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Actions</h2>
+        <div class="actions">
+          <button class="accent" onclick="window.SwarmTribunal.regenerate()">Convene Tribunal</button>
+          <button class="secondary" onclick="window.SwarmTribunal.resetDefaults()">Reset</button>
+          <button class="secondary" onclick="window.SwarmTribunal.downloadPNG()">Download PNG</button>
+        </div>
+        <div class="status" id="test-status">Self-test: waiting for p5.</div>
+      </section>
+    </aside>
+
+    <main>
+      <div id="canvas-shell">
+        <div id="canvas-container"></div>
+      </div>
+      <div class="verdict-card" id="verdict-card">
+        <div class="label">RJP-1 Verdict Ledger</div>
+        <div class="row"><span>Comb-fill</span><span id="vc-honey">0</span></div>
+        <div class="row propolis"><span>Eliminated</span><span id="vc-propolis">0</span></div>
+        <div class="row pending"><span>In session</span><span id="vc-pollen">0</span></div>
+        <hr/>
+        <div class="row"><span>Quorum</span><span id="vc-quorum">4 / 7</span></div>
+        <div class="row"><span>Seed</span><span id="vc-seed">23119</span></div>
+      </div>
+      <div class="hint">Tip: lower Quorum to widen the bench; raise Justice Radius to make the trial inescapable.</div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const defaults = Object.freeze({
+        seed: 23119,
+        particleCount: 1800,
+        fieldScale: 0.006,
+        swarmPull: 0.62,
+        bloomPressure: 0.84,
+        trailMemory: 0.065,
+        justiceCount: 7,
+        quorum: 55,            // percent of justices needed for verdict
+        justiceRadius: 130,    // pixels
+        honeyColor: '#f0b85a',
+        propolisColor: '#5b3327',
+        pollenColor: '#e8d5a4',
+        signalColor: '#e8793e',
+        justiceColor: '#ffd385',
+        voidColor: '#130e0b'
+      });
+
+      const state = {
+        params: { ...defaults },
+        particles: [],
+        justices: [],
+        ledger: { honey: 0, propolis: 0 },
+        pg: null,
+        bloom: null,         // GPU-rasterised bloom layer for honey halos
+        tick: 0,
+        maxTicks: 1800,
+        canvasSize: 2400,    // 4× pixel area vs original; 5090 chews through it
+        p5Instance: null,
+        pendingInit: false
+      };
+
+      function setStatus(message) {
+        const el = document.getElementById('test-status');
+        if (el) el.textContent = message;
+      }
+
+      function asInt(value, fallback = 0) {
+        const parsed = Number.parseInt(value, 10);
+        return Number.isFinite(parsed) ? parsed : fallback;
+      }
+
+      function asFloat(value, fallback = 0) {
+        const parsed = Number.parseFloat(value);
+        return Number.isFinite(parsed) ? parsed : fallback;
+      }
+
+      function clamp(value, min, max) {
+        return Math.min(max, Math.max(min, value));
+      }
+
+      function hexToRgb(hex) {
+        const safe = /^#[0-9a-fA-F]{6}$/.test(hex) ? hex : '#000000';
+        return {
+          r: Number.parseInt(safe.slice(1, 3), 16),
+          g: Number.parseInt(safe.slice(3, 5), 16),
+          b: Number.parseInt(safe.slice(5, 7), 16)
+        };
+      }
+
+      function quorumNeeded() {
+        const j = asInt(state.params.justiceCount, defaults.justiceCount);
+        const pct = clamp(asInt(state.params.quorum, defaults.quorum), 30, 80);
+        return Math.max(2, Math.round(j * pct / 100));
+      }
+
+      function updateUI() {
+        const params = state.params;
+        const seedValue = document.getElementById('seed-value');
+        const seedInput = document.getElementById('seed-input');
+        if (seedValue) seedValue.textContent = String(params.seed);
+        if (seedInput) seedInput.value = String(params.seed);
+
+        const sliders = ['particleCount', 'fieldScale', 'swarmPull', 'bloomPressure',
+                         'trailMemory', 'justiceCount', 'quorum', 'justiceRadius'];
+        sliders.forEach((key) => {
+          const slider = document.getElementById(key);
+          const value = document.getElementById(`${key}-value`);
+          if (slider) slider.value = String(params[key]);
+          if (value) value.textContent = String(params[key]);
+        });
+
+        const colors = ['honeyColor', 'propolisColor', 'pollenColor', 'signalColor', 'justiceColor', 'voidColor'];
+        colors.forEach((key) => {
+          const picker = document.getElementById(key);
+          if (picker) picker.value = params[key];
+        });
+
+        const vc = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
+        vc('vc-honey', state.ledger.honey);
+        vc('vc-propolis', state.ledger.propolis);
+        const pollenLive = state.particles.filter(q => q.verdict === 'pollen').length;
+        vc('vc-pollen', pollenLive);
+        vc('vc-quorum', quorumNeeded() + ' / ' + params.justiceCount);
+        vc('vc-seed', params.seed);
+      }
+
+      function requestInitialize() {
+        updateUI();
+        if (!state.p5Instance || !state.pg) {
+          state.pendingInit = true;
+          return;
+        }
+        state.p5Instance.initializeSystem();
+      }
+
+      window.SwarmTribunal = {
+        updateParam(key, value) {
+          if (key === 'justiceCount')      state.params[key] = clamp(asInt(value, defaults[key]), 3, 13);
+          else if (key === 'quorum')       state.params[key] = clamp(asInt(value, defaults[key]), 30, 80);
+          else if (key === 'justiceRadius')state.params[key] = clamp(asInt(value, defaults[key]), 60, 240);
+          else if (key === 'particleCount')state.params[key] = clamp(asInt(value, defaults[key]), 300, 2800);
+          else                             state.params[key] = asFloat(value, defaults[key]);
+          requestInitialize();
+        },
+        updateColor(key, value) {
+          state.params[key] = /^#[0-9a-fA-F]{6}$/.test(value) ? value : defaults[key];
+          requestInitialize();
+        },
+        regenerate() { requestInitialize(); },
+        resetDefaults() {
+          state.params = { ...defaults };
+          requestInitialize();
+        },
+        previousSeed() {
+          state.params.seed = Math.max(1, asInt(state.params.seed, defaults.seed) - 1);
+          requestInitialize();
+        },
+        nextSeed() {
+          state.params.seed = asInt(state.params.seed, defaults.seed) + 1;
+          requestInitialize();
+        },
+        randomSeedJump() {
+          state.params.seed = state.p5Instance
+            ? Math.floor(state.p5Instance.random(1, 9999999))
+            : Math.floor(Math.random() * 9999998) + 1;
+          requestInitialize();
+        },
+        jumpToSeed() {
+          const input = document.getElementById('seed-input');
+          const val = input ? asInt(input.value, NaN) : NaN;
+          if (Number.isFinite(val) && val > 0) {
+            state.params.seed = val;
+            requestInitialize();
+          }
+        },
+        downloadPNG() {
+          if (state.p5Instance) {
+            state.p5Instance.saveCanvas('swarm-tribunal-seed-' + state.params.seed, 'png');
+          }
+        },
+        runSelfTests() {
+          const tests = [];
+          tests.push(['p5 loaded', typeof window.p5 === 'function']);
+          tests.push(['API available', typeof window.SwarmTribunal.updateParam === 'function']);
+          tests.push(['seed numeric', Number.isFinite(Number(state.params.seed))]);
+          tests.push(['color parser', hexToRgb('#f0b85a').r === 240]);
+          tests.push(['quorum math', quorumNeeded() >= 2]);
+          tests.push(['justices seated', state.justices.length === asInt(state.params.justiceCount, 7)]);
+          tests.push(['canvas mounted', !!document.querySelector('#canvas-container canvas')]);
+          const failed = tests.filter(([, ok]) => !ok).map(([name]) => name);
+          setStatus(failed.length
+            ? `Self-test failed: ${failed.join(', ')}`
+            : `Self-test passed: ${state.justices.length} justices seated, quorum ${quorumNeeded()}.`);
+          return { passed: failed.length === 0, tests };
+        }
+      };
+
+      function bootWhenP5IsReady() {
+        if (typeof window.p5 !== 'function') {
+          setStatus('Self-test: p5 not loaded yet; retrying.');
+          window.setTimeout(bootWhenP5IsReady, 50);
+          return;
+        }
+
+        const sketch = function (p) {
+
+          // ─── Justice ─────────────────────────────────────────────────────────
+          // A fixed bench-position. Each justice has a polarity: ACCEPTOR (+1)
+          // or REJECTOR (-1). Petitioners crossing the radius get one vote per
+          // tick, weighted by 1 - d/radius and the justice's polarity.
+          class Justice {
+            constructor(idx, total) {
+              this.idx = idx;
+              this.total = total;
+              const golden = p.PI * (3 - p.sqrt(5));
+              const angle = -p.HALF_PI + idx * (p.TWO_PI / total) + p.random(-0.06, 0.06);
+              const radius = p.width * 0.38;
+              this.pos = p.createVector(
+                p.width / 2 + p.cos(angle) * radius,
+                p.height / 2 + p.sin(angle) * radius
+              );
+              // Bench composition: ~70% acceptors, ~30% rejectors. Plus one rotating swing.
+              const swing = (idx === total - 1) && p.random() < 0.5;
+              this.polarity = swing ? (p.random() < 0.5 ? 1 : -1) : (p.random() < 0.7 ? 1 : -1);
+              this.weight = p.random(0.85, 1.35);
+              this.tally = 0;
+              this.phase = p.random(p.TWO_PI);
+              // Slight hue shift around the justice color
+              this.hueShift = p.random(-18, 18);
+            }
+
+            radius() {
+              return state.params.justiceRadius;
+            }
+
+            // Returns vote increment + applies a small directional force on the petitioner.
+            weighIn(petitioner) {
+              const dx = petitioner.pos.x - this.pos.x;
+              const dy = petitioner.pos.y - this.pos.y;
+              const d2 = dx * dx + dy * dy;
+              const r = this.radius();
+              if (d2 > r * r) return 0;
+              const d = p.sqrt(d2);
+              const proximity = 1 - d / r;
+              const vote = proximity * this.polarity * this.weight * 0.018;
+
+              // Force component: acceptor draws inward (toward center of court),
+              // rejector pushes outward. Tangential swirl always present.
+              const toCenter = p.createVector(p.width / 2 - this.pos.x, p.height / 2 - this.pos.y).normalize();
+              const force = toCenter.copy().mult(this.polarity * proximity * 0.08 * state.params.swarmPull);
+              const tang = p.createVector(-(petitioner.pos.y - this.pos.y), petitioner.pos.x - this.pos.x);
+              if (tang.magSq() > 0) tang.normalize().mult(0.06 * proximity);
+              petitioner.acc.add(force).add(tang);
+
+              this.tally += vote;
+              return vote;
+            }
+
+            render(g) {
+              const params = state.params;
+              const baseRgb = hexToRgb(params.justiceColor);
+              const tone = this.polarity > 0 ? hexToRgb(params.honeyColor) : hexToRgb(params.propolisColor);
+              const r = this.radius();
+              const pulse = 0.55 + 0.45 * p.sin(this.phase + state.tick * 0.025);
+
+              // Outer halo
+              g.noStroke();
+              for (let i = 6; i > 0; i--) {
+                const a = (this.polarity > 0 ? 9 : 6) * (i / 6) * (0.55 + 0.45 * pulse);
+                g.fill(tone.r, tone.g, tone.b, a);
+                g.circle(this.pos.x, this.pos.y, r * (0.42 + i * 0.10));
+              }
+
+              // Hex body — the justice's seal
+              g.push();
+              g.translate(this.pos.x, this.pos.y);
+              g.rotate(state.tick * 0.0015 + this.idx);
+              g.stroke(baseRgb.r, baseRgb.g, baseRgb.b, 180);
+              g.strokeWeight(1.4);
+              g.fill(baseRgb.r * 0.55, baseRgb.g * 0.45, baseRgb.b * 0.30, 200);
+              const hexR = 14 + 4 * pulse;
+              g.beginShape();
+              for (let k = 0; k < 6; k++) {
+                const a = k * p.PI / 3;
+                g.vertex(p.cos(a) * hexR, p.sin(a) * hexR);
+              }
+              g.endShape(p.CLOSE);
+              g.pop();
+
+              // Polarity glyph: small mark inside hex
+              g.noStroke();
+              g.fill(this.polarity > 0 ? 250 : 60, this.polarity > 0 ? 220 : 30, this.polarity > 0 ? 150 : 30, 220);
+              g.circle(this.pos.x, this.pos.y, 5 + 1.5 * pulse);
+            }
+          }
+
+          // ─── Petitioner ──────────────────────────────────────────────────────
+          // A particle bringing its case to the tribunal. Carries a vote ledger,
+          // and a verdict state machine: pollen → honey | propolis.
+          class Petitioner {
+            constructor(index, reborn = false) {
+              this.index = index;
+              this.reset(reborn);
+            }
+
+            reset(reborn = false) {
+              const params = state.params;
+              // Spawn at the rim — petitioners arrive from outside
+              const angle = p.random(p.TWO_PI);
+              const r = p.width * (reborn ? p.random(0.46, 0.55) : p.random(0.40, 0.58));
+              this.pos = p.createVector(
+                p.width / 2 + p.cos(angle) * r,
+                p.height / 2 + p.sin(angle) * r
+              );
+              this.prev = this.pos.copy();
+              this.vel = p.constructor.Vector.random2D().mult(p.random(0.2, 0.9));
+              this.acc = p.createVector(0, 0);
+              this.life = p.floor(p.random(220, 620));
+              this.age = 0;
+              this.mass = p.random(0.55, 1.5);
+              this.phase = p.random(p.TWO_PI);
+              this.memory = p.random(0.88, 0.985);
+              this.weight = p.random(0.4, 1.1);
+              // Verdict ledger
+              this.votesFor = 0;
+              this.votesAgainst = 0;
+              this.votedBy = new Set();      // which justices have weighed in (for binary count)
+              this.verdict = 'pollen';       // pollen | honey | propolis
+              this.deposited = false;
+              this.castOutAt = 0;
+            }
+
+            tally() {
+              return { f: this.votesFor, a: this.votesAgainst };
+            }
+
+            step() {
+              const params = state.params;
+              this.prev.set(this.pos);
+
+              if (this.verdict === 'honey' && this.deposited) {
+                // Settled honey orbits the ledger dome quietly
+                const center = p.createVector(p.width / 2, p.height / 2);
+                const offset = p.constructor.Vector.sub(this.pos, center);
+                const d = p.max(1, offset.mag());
+                const tangent = p.createVector(-offset.y, offset.x).normalize().mult(0.85);
+                offset.normalize().mult(-0.012 * (d - p.width * 0.10));
+                this.acc.add(tangent).add(offset);
+              } else if (this.verdict === 'propolis') {
+                // Cast outward, fades, eventually respawns at edge
+                const center = p.createVector(p.width / 2, p.height / 2);
+                const out = p.constructor.Vector.sub(this.pos, center).normalize().mult(0.30);
+                this.acc.add(out);
+              } else {
+                // Pollen — under judgment. Field flow + court gravity.
+                const x = this.pos.x;
+                const y = this.pos.y;
+                const scale = params.fieldScale;
+                const n1 = p.noise(x * scale, y * scale, params.seed * 0.0007 + state.tick * 0.0012);
+                const n2 = p.noise((x + 900) * scale * 1.71, (y - 400) * scale * 1.71,
+                                   params.seed * 0.0011 - state.tick * 0.0008);
+                const harmonic = p.sin(this.phase + state.tick * 0.012);
+                const angle = (n1 * p.TWO_PI * 2.6) + (n2 - 0.5) * p.PI * 1.2 + harmonic * 0.40;
+                const field = p.createVector(p.cos(angle), p.sin(angle))
+                              .mult(0.55 + params.bloomPressure * 0.40);
+                this.acc.add(field);
+
+                // Court gravity — drift toward the bench
+                const center = p.createVector(p.width / 2, p.height / 2);
+                const toCenter = p.constructor.Vector.sub(center, this.pos)
+                                  .normalize().mult(params.swarmPull * 0.045);
+                this.acc.add(toCenter);
+
+                // Each justice weighs in
+                for (const j of state.justices) {
+                  const v = j.weighIn(this);
+                  if (v !== 0) {
+                    if (v > 0) this.votesFor  += v;
+                    else       this.votesAgainst += -v;
+                    this.votedBy.add(j.idx);
+                  }
+                }
+
+                // Verdict transitions — quorum based on number of justices that've weighed in
+                const need = quorumNeeded();
+                const heard = this.votedBy.size;
+                if (heard >= need) {
+                  if (this.votesFor > this.votesAgainst * 1.20 && this.votesFor > 0.30) {
+                    this.verdict = 'honey';
+                    state.ledger.honey++;
+                  } else if (this.votesAgainst > this.votesFor * 1.20 && this.votesAgainst > 0.30) {
+                    this.verdict = 'propolis';
+                    state.ledger.propolis++;
+                    this.castOutAt = state.tick;
+                  }
+                }
+              }
+
+              // Honey deposition — once close enough to ledger, lock orbit
+              if (this.verdict === 'honey' && !this.deposited) {
+                const d = p.dist(this.pos.x, this.pos.y, p.width / 2, p.height / 2);
+                if (d < p.width * 0.16) this.deposited = true;
+              }
+
+              this.vel.mult(this.memory);
+              this.vel.add(this.acc);
+              const cap = this.verdict === 'pollen' ? 2.6 : (this.verdict === 'honey' ? 2.0 : 3.4);
+              this.vel.limit(cap);
+              this.pos.add(this.vel);
+              this.acc.mult(0);
+              this.age++;
+
+              // Off-canvas or end-of-life → respawn
+              const propolisExpired = this.verdict === 'propolis' && (state.tick - this.castOutAt) > 240;
+              if (propolisExpired || this.age > this.life
+                  || this.pos.x < -80 || this.pos.x > p.width + 80
+                  || this.pos.y < -80 || this.pos.y > p.height + 80) {
+                this.reset(true);
+              }
+            }
+
+            render(g) {
+              const params = state.params;
+              const speed = this.vel.mag();
+              const colMap = {
+                pollen:   hexToRgb(params.pollenColor),
+                honey:    hexToRgb(params.honeyColor),
+                propolis: hexToRgb(params.propolisColor)
+              };
+              const rgb = colMap[this.verdict];
+              const alphaBase = this.verdict === 'honey' ? 60 :
+                                this.verdict === 'pollen' ? 38 : 22;
+              const alpha = p.constrain(alphaBase + speed * 16, 16, 110);
+              const w = this.weight * p.map(speed, 0, 3.4, 0.55, 1.9, true)
+                        * (this.verdict === 'honey' ? 1.3 : 1.0);
+
+              g.stroke(rgb.r, rgb.g, rgb.b, alpha);
+              g.strokeWeight(w);
+              g.line(this.prev.x, this.prev.y, this.pos.x, this.pos.y);
+
+              // Honey settled glow at the ledger
+              if (this.verdict === 'honey' && this.deposited && p.random() < 0.05) {
+                g.noStroke();
+                g.fill(rgb.r, rgb.g, rgb.b, 28);
+                g.circle(this.pos.x, this.pos.y, p.random(2, 7));
+              }
+
+              // Honey also writes to the bloom layer at half-res so blur-pass haloes it.
+              if (this.verdict === 'honey' && state.bloom) {
+                const b = state.bloom;
+                const sx = this.pos.x * 0.5;
+                const sy = this.pos.y * 0.5;
+                const px = this.prev.x * 0.5;
+                const py = this.prev.y * 0.5;
+                b.stroke(rgb.r, rgb.g, rgb.b, this.deposited ? 110 : 75);
+                b.strokeWeight(this.deposited ? 2.4 : 1.6);
+                b.line(px, py, sx, sy);
+                if (this.deposited && p.random() < 0.10) {
+                  b.noStroke();
+                  b.fill(rgb.r, rgb.g, rgb.b, 60);
+                  b.circle(sx, sy, p.random(2, 6));
+                }
+              }
+
+              // Signal flash when verdict just lands (honey side)
+              if (this.verdict === 'honey' && !this.deposited && p.random() < 0.12) {
+                const sig = hexToRgb(params.signalColor);
+                g.noStroke();
+                g.fill(sig.r, sig.g, sig.b, 40);
+                g.circle(this.pos.x, this.pos.y, 3);
+                if (state.bloom) {
+                  state.bloom.noStroke();
+                  state.bloom.fill(sig.r, sig.g, sig.b, 90);
+                  state.bloom.circle(this.pos.x * 0.5, this.pos.y * 0.5, 2);
+                }
+              }
+            }
+          }
+
+          p.setup = function () {
+            const container = document.getElementById('canvas-container');
+            const c = p.createCanvas(state.canvasSize, state.canvasSize);
+            c.parent(container);
+            p.pixelDensity(1);
+            state.pg = p.createGraphics(state.canvasSize, state.canvasSize);
+            state.pg.pixelDensity(1);
+            // Bloom layer — honey-only, half-resolution for a softer falloff after blur.
+            // GPU rasteriser does the blur in browser-native code; we just feed it the channel.
+            state.bloom = p.createGraphics(state.canvasSize / 2, state.canvasSize / 2);
+            state.bloom.pixelDensity(1);
+            state.p5Instance = p;
+            p.initializeSystem();
+            window.setTimeout(() => window.SwarmTribunal.runSelfTests(), 0);
+          };
+
+          p.draw = function () {
+            const params = state.params;
+            const pg = state.pg;
+            if (!pg) return;
+
+            // Trail decay — the ledger persistence
+            const fadeAlpha = p.map(params.trailMemory, 0.015, 0.18, 6, 31);
+            const voidRgb = hexToRgb(params.voidColor);
+            pg.noStroke();
+            pg.fill(voidRgb.r, voidRgb.g, voidRgb.b, fadeAlpha);
+            pg.rect(0, 0, p.width, p.height);
+
+            // Bloom layer also decays — slightly slower so honey halos linger.
+            state.bloom.noStroke();
+            state.bloom.fill(0, 0, 0, p.constrain(fadeAlpha * 0.55, 3, 18));
+            state.bloom.rect(0, 0, state.bloom.width, state.bloom.height);
+
+            // Honeycomb backdrop + ledger dome
+            drawHoneycombGrid();
+            drawLedgerDome();
+
+            // Justices radiate first (under particles)
+            for (const j of state.justices) j.render(pg);
+
+            // Petitioners step + render (writes to pg + bloom layer for honey)
+            for (let i = 0; i < state.particles.length; i++) {
+              state.particles[i].step();
+              state.particles[i].render(pg);
+            }
+
+            if (state.tick % 12 === 0) cullAndRebirth();
+            if (state.tick % 30 === 0) updateUI();
+
+            // Composite: base layer first, then bloom additively on top.
+            p.image(pg, 0, 0);
+            // Native canvas filter (GPU-accelerated when hardware accel is on).
+            // Apply a Gaussian-ish blur via p5 filter() to the bloom layer, then
+            // composite with ADD blend so honey halos glow into the surroundings.
+            state.bloom.filter(p.BLUR, 3);
+            p.push();
+            p.blendMode(p.ADD);
+            p.tint(255, 200);
+            p.image(state.bloom, 0, 0, p.width, p.height);
+            p.pop();
+            p.blendMode(p.BLEND);
+
+            drawJusticeBenchOverlay();
+            drawGlassVignette();
+            state.tick++;
+
+            if (state.tick > state.maxTicks) p.noLoop();
+          };
+
+          p.initializeSystem = function () {
+            const params = state.params;
+            p.randomSeed(params.seed);
+            p.noiseSeed(params.seed);
+            state.tick = 0;
+            state.maxTicks = 900 + p.floor(p.random(0, 320));
+            state.particles = [];
+            state.justices = [];
+            state.ledger = { honey: 0, propolis: 0 };
+
+            state.pg.clear();
+            state.pg.background(params.voidColor);
+            state.bloom.clear();
+            drawInitialWash();
+
+            // Seat the bench
+            const jc = asInt(params.justiceCount, defaults.justiceCount);
+            for (let i = 0; i < jc; i++) state.justices.push(new Justice(i, jc));
+
+            // Petitioners arrive
+            for (let i = 0; i < params.particleCount; i++) {
+              state.particles.push(new Petitioner(i));
+            }
+            updateUI();
+            state.pendingInit = false;
+            p.loop();
+          };
+
+          function drawInitialWash() {
+            const pg = state.pg;
+            pg.noStroke();
+            for (let i = 0; i < 240; i++) {
+              const x = p.random(p.width);
+              const y = p.random(p.height);
+              const d = p.dist(x, y, p.width / 2, p.height / 2);
+              const a = p.map(d, 0, p.width * 0.72, 26, 0, true);
+              pg.fill(255, 240, 209, a * p.random(0.15, 0.45));
+              pg.circle(x, y, p.random(30, 180));
+            }
+          }
+
+          function drawHoneycombGrid() {
+            const pg = state.pg;
+            const params = state.params;
+            const honey = hexToRgb(params.honeyColor);
+            pg.push();
+            pg.stroke(honey.r, honey.g, honey.b, 9);
+            pg.strokeWeight(0.5);
+            pg.noFill();
+            const r = 28;
+            const dx = r * 1.732;
+            const dy = r * 1.5;
+            for (let row = -1; row * dy < p.height + r; row++) {
+              const offset = (row % 2 === 0) ? 0 : dx / 2;
+              for (let col = -1; col * dx < p.width + r; col++) {
+                const cx = col * dx + offset;
+                const cy = row * dy;
+                pg.beginShape();
+                for (let k = 0; k < 6; k++) {
+                  const a = k * p.PI / 3 + p.PI / 6;
+                  pg.vertex(cx + p.cos(a) * r, cy + p.sin(a) * r);
+                }
+                pg.endShape(p.CLOSE);
+              }
+            }
+            pg.pop();
+          }
+
+          function drawLedgerDome() {
+            const pg = state.pg;
+            const bloom = state.bloom;
+            const params = state.params;
+            const honey = hexToRgb(params.honeyColor);
+            const grown = p.constrain(state.ledger.honey / 600, 0, 1);
+            const baseR = p.width * 0.05;
+            const maxR = p.width * 0.16;
+            const r = baseR + (maxR - baseR) * grown;
+            pg.push();
+            pg.translate(p.width / 2, p.height / 2);
+            pg.noStroke();
+            for (let i = 8; i > 0; i--) {
+              const t = i / 8;
+              pg.fill(honey.r, honey.g, honey.b, 6 + 12 * t * grown);
+              pg.circle(0, 0, r * 2 * (0.5 + 0.5 * t));
+            }
+            // Verdict count engraved on the dome
+            pg.noStroke();
+            pg.fill(honey.r, honey.g, honey.b, 90);
+            pg.textAlign(p.CENTER, p.CENTER);
+            pg.textSize(p.constrain(r * 0.45, 14, 56));
+            pg.textStyle(p.BOLD);
+            pg.text(state.ledger.honey, 0, 0);
+            pg.pop();
+
+            // Bloom write: dome also halos in the glow layer
+            if (bloom) {
+              bloom.push();
+              bloom.translate(bloom.width / 2, bloom.height / 2);
+              bloom.noStroke();
+              for (let i = 6; i > 0; i--) {
+                const t = i / 6;
+                bloom.fill(honey.r, honey.g, honey.b, 5 + 22 * t * grown);
+                bloom.circle(0, 0, r * (0.5 + 0.5 * t));
+              }
+              bloom.pop();
+            }
+          }
+
+          // Subtle bench connectors drawn on top of the layered graphics —
+          // straight lines from each justice into the central ledger.
+          function drawJusticeBenchOverlay() {
+            const params = state.params;
+            const honey = hexToRgb(params.honeyColor);
+            p.push();
+            p.noFill();
+            for (const j of state.justices) {
+              const tone = j.polarity > 0 ? honey : hexToRgb(params.propolisColor);
+              p.stroke(tone.r, tone.g, tone.b, 22);
+              p.strokeWeight(0.6);
+              p.line(j.pos.x, j.pos.y, p.width / 2, p.height / 2);
+            }
+            p.pop();
+          }
+
+          function cullAndRebirth() {
+            const target = asInt(state.params.particleCount, defaults.particleCount);
+            while (state.particles.length < target)
+              state.particles.push(new Petitioner(state.particles.length, true));
+            if (state.particles.length > target) state.particles.splice(target);
+          }
+
+          function drawGlassVignette() {
+            p.push();
+            p.noFill();
+            for (let i = 0; i < 42; i++) {
+              const a = p.map(i, 0, 41, 0, 56);
+              p.stroke(0, 0, 0, a * 0.25);
+              p.strokeWeight(8);
+              p.rect(i * 2, i * 2, p.width - i * 4, p.height - i * 4, 12);
+            }
+            p.pop();
+          }
+        };
+
+        new window.p5(sketch);
+      }
+
+      document.addEventListener('DOMContentLoaded', bootWhenP5IsReady);
+    })();
+  </script>
+</body>
+</html>
